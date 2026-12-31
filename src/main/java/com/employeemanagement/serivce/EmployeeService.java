@@ -12,6 +12,7 @@ import org.springframework.util.ReflectionUtils;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -31,8 +32,9 @@ public class EmployeeService {
                 .map(employeeEntity -> modelMapper.map(employeeEntity, EmployeeDTO.class))
                 .collect(Collectors.toList());
     }
-    public EmployeeDTO getEmployeeById(Long id){
-       return modelMapper.map( employeeRepository.findById(id), EmployeeDTO.class);
+    public Optional<EmployeeDTO> getEmployeeById(Long id){
+      // return modelMapper.map( employeeRepository.findById(id), EmployeeDTO.class);
+       return employeeRepository.findById(id).map(employeeEntity -> modelMapper.map(employeeEntity, EmployeeDTO.class));
     }
 
     public EmployeeDTO createEmployee(EmployeeDTO employeeDTO){
