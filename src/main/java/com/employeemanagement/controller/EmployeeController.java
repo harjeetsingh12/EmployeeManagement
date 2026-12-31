@@ -2,10 +2,13 @@ package com.employeemanagement.controller;
 
 import com.employeemanagement.dto.EmployeeDTO;
 import com.employeemanagement.serivce.EmployeeService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/employee")
@@ -18,33 +21,39 @@ public class EmployeeController {
     }
 
     @GetMapping("/get")
-    public List<EmployeeDTO> getAllEmployee(){
-       return employeeService.getEmployeeList();
+    public ResponseEntity<List<EmployeeDTO>> getAllEmployee(){
+        return ResponseEntity.ok(employeeService.getEmployeeList());
     }
 
     @GetMapping("/{employeeId}")
-    public EmployeeDTO getEmployeeById(@PathVariable("employeeId") Long id){
-       return employeeService.getEmployeeById(id);
+    public ResponseEntity<EmployeeDTO> getEmployeeById(@PathVariable("employeeId") Long id){
+      Optional<EmployeeDTO> employeeDto = employeeService.getEmployeeById(id);
+      return employeeDto.map(newEmployeeDTO -> ResponseEntity.ok(newEmployeeDTO)).orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping("/create")
-    public EmployeeDTO createEmployee(@RequestBody EmployeeDTO employeeDTO){
-        return employeeService.createEmployee(employeeDTO);
+    public ResponseEntity<EmployeeDTO> createEmployee(@RequestBody EmployeeDTO employeeDTO){
+        EmployeeDTO newEmployeeDTO= employeeService.createEmployee(employeeDTO);
+        return new ResponseEntity<>(newEmployeeDTO, HttpStatus.CREATED);
     }
 
     @PutMapping("/update/{employeeId}")
-    public EmployeeDTO updateEmployee(@PathVariable("employeeId") Long employeeId, @RequestBody EmployeeDTO employeeDTO){
-        return employeeService.updateEmployee(employeeId, employeeDTO);
+    public ResponseEntity<EmployeeDTO> updateEmployee(@PathVariable("employeeId") Long employeeId, @RequestBody EmployeeDTO employeeDTO){
+        return ResponseEntity.ok(employeeService.updateEmployee(employeeId, employeeDTO));
     }
 
     @DeleteMapping("/delete/{employeeId}")
-    public boolean deleteEmployeeId(@PathVariable("employeeId") Long employeeId){
-        return employeeService.deleteEmployee(employeeId);
+    public ResponseEntity<Boolean> deleteEmployeeId(@PathVariable("employeeId") Long employeeId){
+        boolean gotDeleted = employeeService.deleteEmployee(employeeId);
+        if(gotDeleted) return ResponseEntity.ok(true);
+        return ResponseEntity.notFound().build();
     }
 
     @PatchMapping("/{employeeId}")
-    public EmployeeDTO updatePartialEmployeeById(@PathVariable("employeeId") Long employeeId, @RequestBody Map<String, Object> update){
-        return  employeeService.updatePartialEmployeeById(employeeId, update);
+    public ResponseEntity<EmployeeDTO> updatePartialEmployeeById(@PathVariable("employeeId") Long employeeId, @RequestBody Map<String, Object> update){
+        EmployeeDTO employeeDTO =  employeeService.updatePartialEmployeeById(employeeId, update);
+        if(employeeDTO == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(employeeDTO);
     }
 //
 //    //
