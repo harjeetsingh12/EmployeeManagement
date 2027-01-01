@@ -2,8 +2,8 @@ package com.employeemanagement.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.time.LocalDate;
+
 @Entity
 @Getter
 @Setter
@@ -16,7 +16,9 @@ public class EmployeeEntity {
     private Long id;
     private String name;
     private String email;
-    private Integer age;
+    private int age;
+    private String role;
+    private double salary;
     private LocalDate dateOfJoining;
     private Boolean isActive;
 
