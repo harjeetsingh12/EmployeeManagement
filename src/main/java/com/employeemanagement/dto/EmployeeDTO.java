@@ -1,86 +1,50 @@
 package com.employeemanagement.dto;
-
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.employeemanagement.annotations.EmployeeRoleValidation;
+import jakarta.validation.constraints.*;
 import lombok.*;
-
 import java.time.LocalDate;
-//@Data
+
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-
 public class EmployeeDTO {
     private Long id;
+
+    @NotBlank(message = "Required field in employee management: name")
+    @Size(min = 3, max = 10, message = "Name should be in between 3 to 10m character")
     private String name;
+
+    @NotBlank(message = "Email of employee can not be null")
+    @Email(message = "Email should be valid including @")
     private String email;
-    private Integer age;
+
+    @NotNull(message = "Age should not be null")
+    @Min(value = 18, message = "Employee age must be at least 18")
+    @Max(value = 60, message = "Employee age cannot exceed 60")
+    private int age;
+
+    @NotBlank(message = "Role of employee should be USER or ADMIN")
+    @EmployeeRoleValidation
+    private String role;
+
+    @NotNull(message = "Salary of employee should not be null")
+    @Positive(message = "Salary of employee must be positive")
+    @Digits(
+            integer = 12,
+            fraction = 2,
+            message = "Salary must have maximum 12 integer digits and 2 decimal places"
+    )
+    @DecimalMax(value = "100000.99", message = "Salary must not exceed 100000.99")
+    @DecimalMin(value = "100.50", message = "Salary must be at least 100.50")
+    private Double salary;
+
+    @NotNull(message = "Date of joining is required")
+    @PastOrPresent(message = "Date of joining of employee must be present or past date")
     private LocalDate dateOfJoining;
+
+    @AssertTrue(message = "Employee should be active")
     private Boolean isActive;
-
-//    public EmployeeDTO() {
-//    }
-//
-//    public EmployeeDTO(Long id, String name, String email, Integer age, LocalDate dateOfJoining, Boolean isActive) {
-//        this.id = id;
-//        this.name = name;
-//        this.email = email;
-//        this.age = age;
-//        this.dateOfJoining = dateOfJoining;
-//        this.isActive = isActive;
-//    }
-//
-//    public Long getId() {
-//        return id;
-//    }
-//
-//    public String getName() {
-//        return name;
-//    }
-//
-//    public String getEmail() {
-//        return email;
-//    }
-//
-//    public LocalDate getDateOfJoining() {
-//        return dateOfJoining;
-//    }
-//
-//    public Integer getAge() {
-//        return age;
-//    }
-//
-//    public Boolean getActive() {
-//        return isActive;
-//    }
-//
-//    public void setId(Long id) {
-//        this.id = id;
-//    }
-//
-//    public void setName(String name) {
-//        this.name = name;
-//    }
-//
-//    public void setEmail(String email) {
-//        this.email = email;
-//    }
-//
-//    public void setAge(Integer age) {
-//        this.age = age;
-//    }
-//
-//    public void setDateOfJoining(LocalDate dateOfJoining) {
-//        this.dateOfJoining = dateOfJoining;
-//    }
-//
-//    public void setActive(Boolean active) {
-//        isActive = active;
-//    }
-
 
     @Override
     public String toString() {
